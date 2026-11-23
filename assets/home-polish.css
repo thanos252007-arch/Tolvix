@@ -339,3 +339,9 @@ body:has(>.skip-link) :is(.preview-mark, .brand img) {
   body:has(>.skip-link) h1 { font-size: clamp(2.45rem, 10vw, 3.5rem) !important; }
   body:has(>.skip-link) h2 { font-size: 28px !important; }
 }
+
+/* Sentence case is easier to scan than decorative all-caps labels. */
+body:has(>.skip-link) .preview-label {
+  text-transform: none !important;
+  letter-spacing: .01em !important;
+}
