@@ -2,8 +2,14 @@ export default {
  async fetch(request, env) {
   const url = new URL(request.url);
 
+  // Consolidate the temporary workers.dev hostname onto Tolvix's official domain.
+  // Preserve the requested path and query string so existing links keep working.
+  if (url.hostname.endsWith(".workers.dev")) {
+   const canonicalUrl = new URL(url.pathname + url.search, "https://tolvix.in");
+   return Response.redirect(canonicalUrl.toString(), 301);
+  }
+
   // Keep the former URL Encoder path working after the tool was renamed.
-  // Use a permanent redirect so browsers and search engines reach its canonical URL.
   if (url.pathname === "/tools/url-encoder.html") {
    url.pathname = "/tools/url-encoder-decoder.html";
    return Response.redirect(url.toString(), 301);
