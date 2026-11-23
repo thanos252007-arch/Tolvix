@@ -340,3 +340,6 @@ body:has(>.skip-link) a:focus-visible,body:has(>.skip-link) button:focus-visible
 @media(max-width:980px){body:has(>.skip-link) .hero{min-height:0;padding-top:65px;padding-bottom:54px}}
 @media(max-width:680px){body:has(>.skip-link) .hero{padding-top:42px;padding-bottom:36px}body:has(>.skip-link) .hero-copy h1{font-size:clamp(2.55rem,10.5vw,3.65rem)}body:has(>.skip-link) .hero-copy .lead{font-size:.94rem}body:has(>.skip-link) .trust-strip{padding:12px 8px}body:has(>.skip-link) .trust-strip>div{padding:8px 9px}body:has(>.skip-link) .popular-tools{margin-top:48px}body:has(>.skip-link) .popular-tool-links>a{min-height:102px;padding:15px 34px 14px 15px}body:has(>.skip-link) .category-nav{gap:6px}body:has(>.skip-link) .category-nav a{padding:8px 9px}body:has(>.skip-link) .tools-section{padding-top:42px}body:has(>.skip-link) #grid .grid>.card{min-height:150px;padding:17px}}
 @media(prefers-reduced-motion:reduce){body:has(>.skip-link) *,body:has(>.skip-link) *:before,body:has(>.skip-link) *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Prevent the final character of the homepage headline from being clipped. */
+body:has(>.skip-link) .hero-copy h1{max-width:740px;font-size:clamp(2.8rem,5.2vw,4.7rem);line-height:1.04;letter-spacing:-.055em;overflow:visible;padding-right:.1em}
