@@ -266,3 +266,76 @@ body:has(>.skip-link) .footer{border-top-color:rgba(190,211,247,.12)}
  body:has(>.skip-link) .popular-tool-links>a{min-height:104px;padding:15px 34px 14px 15px}
 }
 @media(prefers-reduced-motion:reduce){body:has(>.skip-link) .tool-preview{transform:none}}
+
+
+/* Homepage usability consistency pass: shared type, colour and radius tokens. */
+body:has(>.skip-link) :where(*) {
+  font-size: inherit !important;
+  color: inherit !important;
+  border-radius: 10px !important;
+}
+body:has(>.skip-link) {
+  font-size: 16px;
+  color: var(--text);
+}
+body:has(>.skip-link) h1 {
+  font-size: clamp(2.65rem, 6vw, 4.5rem) !important;
+  line-height: 1.04;
+}
+body:has(>.skip-link) h2 {
+  font-size: 32px !important;
+  line-height: 1.2;
+}
+body:has(>.skip-link) h3 {
+  font-size: 20px !important;
+  line-height: 1.35;
+}
+body:has(>.skip-link) h4 {
+  font-size: 18px !important;
+}
+body:has(>.skip-link) :is(.brand, .trust-strip strong, .preview-count) {
+  font-size: 20px !important;
+}
+body:has(>.skip-link) :is(.hero-kicker, .preview-label, .preview-foot, .preview-description, .trust-strip span, .search-hint, .search-status, .footer, small) {
+  font-size: 13px !important;
+}
+body:has(>.skip-link) :is(.preview-link strong, .card h3, .popular-tool-links > a) {
+  font-size: 16px !important;
+}
+body:has(>.skip-link) :is(.btn, button, input, select, textarea, .links a, .category-nav a, .primary-action, .secondary-action) {
+  font-size: 14px !important;
+}
+body:has(>.skip-link) :is(.grid > .card p, .category-heading p, .content p, .content li, .guide-category li, .popular-tool-links span) {
+  font-size: 15px !important;
+}
+body:has(>.skip-link) :is(p, small, .muted, .small, .quiet, .preview-description, .preview-foot, .category-heading p, .trust-strip span, .footer, .search-hint) {
+  color: var(--muted) !important;
+}
+body:has(>.skip-link) a {
+  color: var(--accent) !important;
+}
+body:has(>.skip-link) :is(.brand, .primary-action, .secondary-action, .preview-link, .card-title-link, .preview-link strong) {
+  color: var(--text) !important;
+}
+body:has(>.skip-link) .primary-action {
+  color: #101827 !important;
+}
+body:has(>.skip-link) .hero-copy h1 span {
+  color: transparent !important;
+}
+body:has(>.skip-link) :is(.tool-preview, .content, .panel, .homepage-faq) {
+  border-radius: 16px !important;
+}
+body:has(>.skip-link) :is(.grid > .card, .preview-link, .popular-tool-links > a, .guide-category) {
+  border-radius: 12px !important;
+}
+body:has(>.skip-link) :is(.hero-kicker, .preview-count, .category-nav a) {
+  border-radius: 999px !important;
+}
+body:has(>.skip-link) :is(.preview-mark, .brand img) {
+  border-radius: 50% !important;
+}
+@media (max-width: 680px) {
+  body:has(>.skip-link) h1 { font-size: clamp(2.45rem, 10vw, 3.5rem) !important; }
+  body:has(>.skip-link) h2 { font-size: 28px !important; }
+}
