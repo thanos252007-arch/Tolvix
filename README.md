@@ -1696,3 +1696,11 @@ SEO freeze begins after this release: no further SEO/content/schema changes for 
 - The shared advanced-tool JavaScript exception was fixed in `assets/advanced-tools.js`; the final pre-merge browser suite detected no uncaught page errors in the tested matrix.
 - Scope limitation: this is a strong automated regression suite, not exhaustive proof of every possible input, maximum supported file size, every file format, every mobile device/browser, or full AI model inference. Those remain candidates for dedicated testing.
 - Post-merge GitHub Actions workflows were triggered for production browser verification, live link audit and historical secret scan. Their live/deployment results must be read from their run summaries; a successful pre-merge source test alone does not establish Cloudflare deployment completion.
+
+
+## Security and reliability hardening — 25 November 2026
+
+- Added browser-stability limits to the PDF Merge tool: a maximum of 20 selected PDFs, 100 MB combined input, and 500 total pages. Existing per-file PDF size validation remains in place.
+- Marked the custom 404 page as `noindex,follow` in its HTML metadata and added an `X-Robots-Tag: noindex` response header rule so missing URLs are less likely to appear in search results.
+- Existing security headers, Cloudflare static-asset hosting, and automated browser tests were reviewed and retained; no database or paid monitoring service was added because Tolvix currently has no account/database backend and those services require separate setup.
+- Validation status: the Playwright functional browser workflow was triggered by the PDF Merge change and was still running when this note was written. Check the GitHub Actions run before treating the change as fully browser-tested or the latest Cloudflare deployment as verified.
