@@ -1704,3 +1704,12 @@ SEO freeze begins after this release: no further SEO/content/schema changes for 
 - Marked the custom 404 page as `noindex,follow` in its HTML metadata and added an `X-Robots-Tag: noindex` response header rule so missing URLs are less likely to appear in search results.
 - Existing security headers, Cloudflare static-asset hosting, and automated browser tests were reviewed and retained; no database or paid monitoring service was added because Tolvix currently has no account/database backend and those services require separate setup.
 - Validation status: the Playwright functional browser workflow was triggered by the PDF Merge change and was still running when this note was written. Check the GitHub Actions run before treating the change as fully browser-tested or the latest Cloudflare deployment as verified.
+
+
+## AI Voice Generator voice catalogue expansion — 27 November 2026
+
+- Expanded the American English voice selector from 8 to all 20 preset voices available in the current Kokoro-82M model: 11 female and 9 male.
+- Added Alloy, Aoede, Jessica, Kore, Nova and River to the American female group; added Echo, Eric, Liam, Onyx, Puck and Santa to the American male group.
+- Retained the existing British English voice choices, browser-local synthesis, q8/WASM model, MP3 encoding, 5,000-character input cap and speed presets.
+- This is 20 American voices, not 50. The current model's published catalogue does not provide 50 American presets; reaching 50+ would require evaluating and integrating another compatible voice model or service.
+- Source update committed directly to `main`. Real-browser QA is still required to confirm each newly added voice generates and plays correctly on supported devices.
