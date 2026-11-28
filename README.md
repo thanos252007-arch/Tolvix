@@ -1713,3 +1713,13 @@ SEO freeze begins after this release: no further SEO/content/schema changes for 
 - Retained the existing British English voice choices, browser-local synthesis, q8/WASM model, MP3 encoding, 5,000-character input cap and speed presets.
 - This is 20 American voices, not 50. The current model's published catalogue does not provide 50 American presets; reaching 50+ would require evaluating and integrating another compatible voice model or service.
 - Source update committed directly to `main`. Real-browser QA is still required to confirm each newly added voice generates and plays correctly on supported devices.
+
+
+## AdSense Auto ads code installation — 28 November 2026
+
+- Added the supplied AdSense loader for publisher `ca-pub-5035002229608144` once inside the `<head>` of all 145 public content HTML pages (homepage, tool pages, guides, About, Contact, Founder, Privacy and Terms).
+- Deliberately excluded the custom 404 page and standalone Google Search Console verification HTML file; neither is a normal content page.
+- Preserved the existing AdSense account verification meta tag, `ads.txt`, Google Analytics ID, canonical URLs, page content and page URLs.
+- Updated the Cloudflare `_headers` Content Security Policy with the initial AdSense script, image, connection and frame origins. Google documents nonce-based strict CSP as its supported AdSense approach; this static deployment does not currently generate per-response nonces, so review CSP violations and AdSense diagnostics after deployment. This allowlist may need adjustment if Google changes ad-serving hosts.
+- Code installation does not mean the site is approved or that ads will immediately serve. Ads may only serve after AdSense marks the site Ready. EEA, UK and Switzerland visitors may also require a Google-certified CMP.
+- Prepared on a separate branch for validation before production merge.
