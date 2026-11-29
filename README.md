@@ -1713,3 +1713,11 @@ SEO freeze begins after this release: no further SEO/content/schema changes for 
 - Retained the existing British English voice choices, browser-local synthesis, q8/WASM model, MP3 encoding, 5,000-character input cap and speed presets.
 - This is 20 American voices, not 50. The current model's published catalogue does not provide 50 American presets; reaching 50+ would require evaluating and integrating another compatible voice model or service.
 - Source update committed directly to `main`. Real-browser QA is still required to confirm each newly added voice generates and plays correctly on supported devices.
+
+
+## AdSense quality improvement batch — 29 November 2026
+
+- Prepared a separate, non-production quality batch covering tool-specific FAQs on 20 Physics calculators, 12 previously identified thin utility pages and 10 Chemistry calculators.
+- The batch preserves existing page URLs, titles, canonicals, calculations, analytics and homepage layout.
+- Scope, changed pages, uncompleted checks and release gates are documented in [the AdSense quality improvement report](seo/adsense-quality-improvement-batch-2026-11-29.md).
+- This work is not deployed and does not represent AdSense approval. The 39-guide review, current-branch browser/mobile tests and AdSense CSP validation remain release gates.
