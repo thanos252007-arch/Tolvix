@@ -7,6 +7,16 @@ on:
     paths:
       - 'scripts/playwright-tool-smoke.cjs'
       - 'scripts/playwright-tool-functional.cjs'
+      - 'scripts/content-quality-audit.py'
+      - 'scripts/playwright-content-mobile.cjs'
+      - 'index.html'
+      - 'privacy.html'
+      - 'terms.html'
+      - 'ads.txt'
+      - '_headers'
+      - 'assets/style.css'
+      - 'assets/home-polish.css'
+      - 'assets/theme.js'
       - 'assets/**'
       - 'tools/**'
       - '.github/workflows/playwright-tool-smoke.yml'
@@ -15,6 +25,18 @@ on:
       - 'scripts/playwright-tool-smoke.cjs'
       - 'scripts/playwright-tool-functional.cjs'
       - 'assets/advanced-tools.js'
+      - 'scripts/content-quality-audit.py'
+      - 'scripts/playwright-content-mobile.cjs'
+      - 'index.html'
+      - 'privacy.html'
+      - 'terms.html'
+      - 'ads.txt'
+      - '_headers'
+      - 'assets/style.css'
+      - 'assets/home-polish.css'
+      - 'assets/theme.js'
+      - 'tools/**'
+      - 'guides/**'
       - '.github/workflows/playwright-tool-smoke.yml'
 
 concurrency:
@@ -46,6 +68,12 @@ jobs:
           done
           cat /tmp/tolvix-preview.log
           exit 1
+      - name: Audit all guides, internal links and policy disclosures
+        run: python3 scripts/content-quality-audit.py
+      - name: Test homepage and all guides on desktop and mobile
+        env:
+          TOLVIX_BASE_URL: http://127.0.0.1:4173
+        run: node scripts/playwright-content-mobile.cjs
       - name: Test all tool pages in the proposed source
         env:
           TOLVIX_BASE_URL: http://127.0.0.1:4173
