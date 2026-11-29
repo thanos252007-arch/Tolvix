@@ -15,6 +15,8 @@ on:
       - 'scripts/playwright-tool-smoke.cjs'
       - 'scripts/playwright-tool-functional.cjs'
       - 'assets/advanced-tools.js'
+      - 'tools/**'
+      - 'guides/**'
       - '.github/workflows/playwright-tool-smoke.yml'
 
 concurrency:
