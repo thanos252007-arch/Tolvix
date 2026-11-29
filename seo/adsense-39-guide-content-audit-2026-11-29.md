@@ -85,3 +85,48 @@ Eight guides are under 300 words: calculate-discounts-and-markups (285), crop-vs
 
 ## Recommendation
 Do not yet call the 39-guide library fully AdSense-ready. Keep existing URLs and titles stable. Fix the 12 boilerplate pages first, prioritizing the 8 under-300-word guides. Then run a factual/tool-behavior verification pass and complete mobile/navigation checks. This audit does not predict or guarantee AdSense approval.
+
+## Remediation completed — 29 November 2026
+
+The 12 P0 guide pages have now been rewritten on the quality-readiness branch. The generic cross-topic checklist was removed and replaced with subject-specific steps, worked examples, realistic edge cases and FAQs. All 8 previously under-300-word guides were expanded with substantive task-specific detail.
+
+| Guide | Updated approximate article words |
+|---|---:|
+| binary-decimal-hex-explained | 511 |
+| calculate-discounts-and-markups | 551 |
+| convert-png-to-jpg | 515 |
+| create-strong-passwords | 525 |
+| crop-vs-resize-images | 574 |
+| edit-pdf-metadata | 597 |
+| find-and-replace-text | 478 |
+| image-to-base64-data-url | 508 |
+| minify-css-safely | 493 |
+| minify-html-safely | 490 |
+| minify-javascript-safely | 466 |
+| remove-duplicate-lines | 541 |
+
+### Tool-behavior verification notes
+
+Verified current implementation details and aligned guide/tool-page claims:
+
+- Number Base Converter accepts non-negative integers in the selected base, without 0b/0x prefixes; it returns binary, decimal and hexadecimal.
+- Discount Calculator calculates one percentage discount from a non-negative price; it does not calculate stacked discounts, tax, markup or margin.
+- PNG-to-JPG fills transparency with the selected solid colour; current source limit is 25 MB and output canvas limit is 25 megapixels.
+- Password Generator requires 8–64 characters and at least one selected character set; it uses the browser Web Crypto random API.
+- Image Cropper uses numeric pixel coordinates, does not provide an in-page visual crop preview or aspect-ratio lock, and exports PNG. Image Resizer uses explicit dimensions without an aspect-ratio lock.
+- PDF Metadata Editor writes Title, Author, Subject, Keywords, Creator and Producer fields; it does not display existing metadata first. Blank values can clear those standard fields. PDF loading has a 50 MB limit.
+- Find & Replace is case-sensitive literal substring replacement of all matches; it has no whole-word or regex mode.
+- Image-to-Base64 reads an image locally with FileReader, accepts image MIME types up to 5 MB and outputs a complete data URL.
+- CSS and HTML minifiers use lightweight text transformations, not full standards-aware parsers; guides now warn against blind production use and require validation/testing. JavaScript minification uses Terser 5.31.0 loaded from a CDN.
+- Duplicate Line Remover preserves the first occurrence and order; it offers optional case-insensitive comparison but does not trim spaces or normalize punctuation. The related tool page's incorrect whitespace-trimming claim was corrected.
+
+The related tool pages were also corrected where their instructions contradicted the implementation. Existing guide URLs, title tags, meta descriptions and canonical URLs were retained. The 12 guide Article dateModified values and visible review dates were updated to 29 November 2026.
+
+### Verification still required
+
+- Run the Playwright browser workflow against the updated branch. The previous successful run predates these content and tool-page changes and is not evidence for this revision.
+- Check the generated pages visually and test the revised tool instructions in a real browser.
+- Complete the separate mobile/navigation audit.
+- Do not merge or deploy until the new browser checks and final release review pass.
+
+This remediation improves clarity and implementation accuracy; it does not guarantee AdSense approval.
