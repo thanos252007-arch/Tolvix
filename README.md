@@ -1,4 +1,4 @@
-# Tolvix — Free Online Tools
+# Tolvix — Free Online Tools.
 
 ## Current traffic and discovery audit — 13 November 2026
 
