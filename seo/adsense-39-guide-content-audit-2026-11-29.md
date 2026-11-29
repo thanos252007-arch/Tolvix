@@ -130,3 +130,52 @@ The related tool pages were also corrected where their instructions contradicted
 - Do not merge or deploy until the new browser checks and final release review pass.
 
 This remediation improves clarity and implementation accuracy; it does not guarantee AdSense approval.
+
+
+## Final review pass — 29 November 2026
+
+### 1. All 39 guides: originality and usefulness
+
+- Rechecked the complete 39-file guide inventory on this branch, not only the 12 rewritten pages.
+- The 12 identified boilerplate/short guides were rewritten with topic-specific examples, actual tool workflows, edge cases and FAQs. The previous eight sub-300-word pages now have substantially expanded content.
+- The other 27 guides were retained because their subject-specific explanations, formulas, examples, comparison criteria or troubleshooting content were materially useful. Their individual improvement notes remain in the page-by-page table above; specialist pages still need authoritative source links where facts can change.
+- This is an editorial originality/usefulness review. It is not a third-party plagiarism scan, source-attribution review, or guarantee of search ranking or AdSense acceptance.
+- All 39 guide pages retain their existing URLs, titles, meta descriptions and canonical URLs.
+
+### 2. Mobile responsiveness and navigation
+
+Source review confirms:
+- Shared styles include responsive breakpoints at 720px, 680px and 420px, with further component-specific breakpoints.
+- Homepage navigation injects an accessible Menu button with `aria-expanded` and `aria-controls`; it opens/closes the primary links and closes after a link is selected.
+- The shared theme script adds the theme toggle and preserves the selected theme in local storage.
+- The homepage guide directory links to all 39 guide URLs.
+
+To make this reproducible, added:
+- `scripts/playwright-content-mobile.cjs`: Chromium checks for the homepage and all 39 guide pages at desktop (1365px) and mobile (390px), including horizontal overflow, title/H1 presence, navigation presence, and homepage menu open/close behavior.
+- `scripts/content-quality-audit.py`: static checks for all 39 guide structures/canonicals, homepage guide coverage, local links/fragments and policy disclosures.
+- The browser workflow now runs both audits on relevant pull-request changes and uploads their JSON results.
+
+**Execution status:** the new checks are committed to this branch and will run through the PR workflow. Do not mark the browser/mobile gate passed until the run completes successfully and its report is reviewed.
+
+### 3. Navigation and internal links
+
+- Confirmed the homepage directory contains links to all 39 guides and that guide pages include related-tool/resource sections.
+- Added automated validation of local links and same-page/cross-page fragments from the homepage and all 39 guides. The CI result is the authoritative pass/fail for missing targets and broken fragments.
+- Existing sitemap and live-domain checks remain separate; a static source pass does not replace the live link audit after deployment.
+
+### 4. Privacy policy and advertising disclosures
+
+Source-to-policy consistency check:
+- Google Analytics is loaded with measurement ID `G-WH86KPZW58`; the Privacy Policy discloses Analytics and explicitly says there is currently no site-wide analytics consent banner or preference control.
+- The policy identifies the QR service as receiving entered QR text/URLs and describes other external tool/CDN dependencies.
+- The policy states display advertising is not currently enabled and explains that advertising vendors/cookies and a suitable CMP must be configured before ads are activated in the EEA, UK and Switzerland.
+- The homepage contains the AdSense publisher-account verification meta tag and `ads.txt` contains the matching Google publisher record.
+- No AdSense ad-serving loader was found in the reviewed HTML source. Therefore the publisher verification metadata/ads.txt do not mean ads are live.
+- The current `_headers` CSP does not yet allow the Google ad-serving hosts. This is consistent with the absence of an ad loader, but it is a hard pre-activation task.
+- The Privacy Policy's current status date remains 21 November 2026; no policy text was changed in this review.
+
+**Important unresolved compliance/activation gate:** the policy accurately discloses that there is no on-site analytics consent mechanism. This audit is not legal advice and does not establish that analytics-cookie use is compliant in every visitor location. Before enabling AdSense, implement and test an appropriate consent solution for applicable regions, update the policy to match the actual CMP/vendors, and validate the final CSP against real browser network/CSP reports. Do not activate ads before those steps.
+
+### Release decision
+
+Editorial review, source inspection and automated audit coverage have been completed. The new static and browser/mobile CI checks must still pass before this PR can be considered ready. Production live-link verification, AdSense loader/CSP integration, production deployment and AdSense resubmission remain out of scope and must not be represented as complete.
