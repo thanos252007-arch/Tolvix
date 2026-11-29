@@ -1721,3 +1721,13 @@ SEO freeze begins after this release: no further SEO/content/schema changes for 
 - The batch preserves existing page URLs, titles, canonicals, calculations, analytics and homepage layout.
 - Scope, changed pages, uncompleted checks and release gates are documented in [the AdSense quality improvement report](seo/adsense-quality-improvement-batch-2026-11-29.md).
 - This work is not deployed and does not represent AdSense approval. The 39-guide review, current-branch browser/mobile tests and AdSense CSP validation remain release gates.
+
+
+## Guide-content remediation — 29 November 2026
+
+- Rewrote the 12 previously identified repetitive guide pages with subject-specific workflows, worked examples, edge cases, FAQs and accurate limitations.
+- Expanded all 8 of the previously under-300-word guides; their updated main-article word counts are approximately 466–597 words.
+- Verified instructions against the current tool HTML and JavaScript for number-base conversion, discount calculation, PNG-to-JPG conversion, password generation, image cropping/resizing, PDF metadata editing, literal text replacement, image-to-Base64 conversion, CSS/HTML/JavaScript minification and duplicate-line removal.
+- Corrected related tool-page instructions where they contradicted implementation (including exact duplicate-line matching, coordinate-based crop output, number-base inputs, PNG-to-JPG limits, and minifier implementation details).
+- Updated guide Article dateModified metadata and visible review dates to 29 November 2026. Existing guide URLs, titles, descriptions and canonical URLs were retained.
+- Work is on the non-production branch adsense/quality-readiness-2026-11-29; no production deployment or merge was performed. The updated branch still requires a fresh Playwright run and manual review before merge.
