@@ -206,3 +206,98 @@ body:has(.hero){
 @media(prefers-reduced-motion:reduce){
   #grid .grid>.card:hover{transform:none}
 }
+
+
+/* Premium motion: restrained entrance, ambient depth and responsive hover feedback. */
+@keyframes tolvix-rise-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes tolvix-soft-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes tolvix-glow-breathe {
+  0%, 100% { opacity: .42; }
+  50% { opacity: .78; }
+}
+@keyframes tolvix-kicker-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body:has(>.skip-link) .hero-kicker {
+  animation: tolvix-kicker-in .55s cubic-bezier(.2,.7,.2,1) both;
+}
+body:has(>.skip-link) .hero-copy h1 {
+  animation: tolvix-rise-in .72s .08s cubic-bezier(.2,.7,.2,1) both;
+}
+body:has(>.skip-link) .hero-copy .lead {
+  animation: tolvix-rise-in .72s .17s cubic-bezier(.2,.7,.2,1) both;
+}
+body:has(>.skip-link) .searchbox,
+body:has(>.skip-link) .hero-actions {
+  animation: tolvix-rise-in .72s .25s cubic-bezier(.2,.7,.2,1) both;
+}
+body:has(>.skip-link) .tool-preview {
+  animation: tolvix-rise-in .85s .16s cubic-bezier(.2,.7,.2,1) both;
+  transform-origin: center;
+}
+body:has(>.skip-link) .preview-link {
+  transition: transform .24s ease, border-color .24s ease, background .24s ease, box-shadow .24s ease;
+}
+body:has(>.skip-link) .preview-link:hover {
+  transform: translateX(5px);
+  box-shadow: 0 8px 22px rgba(0,0,0,.12);
+}
+body:has(>.skip-link) .trust-strip > div {
+  animation: tolvix-rise-in .65s both;
+}
+body:has(>.skip-link) .trust-strip > div:nth-child(2) { animation-delay: .07s; }
+body:has(>.skip-link) .trust-strip > div:nth-child(3) { animation-delay: .14s; }
+body:has(>.skip-link) .trust-strip > div:nth-child(4) { animation-delay: .21s; }
+body:has(>.skip-link) .popular-tool-links > a {
+  transition: transform .28s cubic-bezier(.2,.7,.2,1), border-color .28s ease, box-shadow .28s ease, background .28s ease;
+}
+body:has(>.skip-link) .popular-tool-links > a:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 38px rgba(0,0,0,.18), 0 0 0 1px rgba(155,190,246,.08);
+}
+body:has(>.skip-link) #grid .grid > .card {
+  transition: transform .26s cubic-bezier(.2,.7,.2,1), border-color .26s ease, background .26s ease, box-shadow .26s ease;
+}
+body:has(>.skip-link) #grid .grid > .card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 38px rgba(0,0,0,.19), 0 0 24px rgba(130,170,235,.055);
+}
+body:has(>.skip-link) .primary-action,
+body:has(>.skip-link) .secondary-action {
+  transition: transform .22s ease, box-shadow .22s ease, background .22s ease, border-color .22s ease;
+}
+body:has(>.skip-link) .primary-action:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(155,190,246,.23);
+}
+:root[data-theme="light"] body:has(>.skip-link) .popular-tool-links > a:hover,
+:root[data-theme="light"] body:has(>.skip-link) #grid .grid > .card:hover {
+  box-shadow: 0 18px 36px rgba(43,78,132,.12), 0 0 0 1px rgba(86,130,190,.07);
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(>.skip-link) .hero-kicker,
+  body:has(>.skip-link) .hero-copy h1,
+  body:has(>.skip-link) .hero-copy .lead,
+  body:has(>.skip-link) .searchbox,
+  body:has(>.skip-link) .hero-actions,
+  body:has(>.skip-link) .tool-preview,
+  body:has(>.skip-link) .trust-strip > div {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  body:has(>.skip-link) .preview-link,
+  body:has(>.skip-link) .popular-tool-links > a,
+  body:has(>.skip-link) #grid .grid > .card,
+  body:has(>.skip-link) .primary-action,
+  body:has(>.skip-link) .secondary-action {
+    transition: none !important;
+  }
+}
