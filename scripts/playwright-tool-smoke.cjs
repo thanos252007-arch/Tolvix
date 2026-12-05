@@ -23,6 +23,10 @@ async function getToolUrls() {
 
 async function inspectPage(browser, engine, url, viewport, mobile = false) {
   const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
+  // Keep automated production QA visits out of GA4. This suite intentionally opens every tool page.
+  await page.addInitScript(() => {
+    window['ga-disable-G-WH86KPZW58'] = true;
+  });
   const pageErrors = [];
   const consoleErrors = [];
   page.on('pageerror', e => pageErrors.push(e.message));
