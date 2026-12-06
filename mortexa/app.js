@@ -64,11 +64,12 @@ ids.forEach(id=>$(id).addEventListener('input',()=>{
 }));
 $('downSlider').addEventListener('input',updateDownFromSlider);
 document.querySelectorAll('.segment').forEach(btn=>btn.addEventListener('click',()=>{
- const oldDown=num('downPayment'),home=num('homePrice');
+ const home=num('homePrice');
+ const currentDown=downMode==='percent'?home*clamp(num('downPayment'),0,100)/100:clamp(num('downPayment'),0,home);
  downMode=btn.dataset.mode;
  document.querySelectorAll('.segment').forEach(b=>b.classList.toggle('active',b===btn));
  $('downPrefix').textContent=downMode==='percent'?'%':'$';
- $('downPayment').value=downMode==='percent'?(home?Math.round(oldDown/home*1000)/10:0):Math.round(oldDown);
+ $('downPayment').value=downMode==='percent'?(home?Math.round(currentDown/home*1000)/10:0):Math.round(currentDown);
  $('downPayment').max=downMode==='percent'?100:home;
  $('downSlider').value=downMode==='percent'?clamp(num('downPayment'),0,100):(home?clamp(num('downPayment')/home*100,0,100):0);
  render();
