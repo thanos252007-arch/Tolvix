@@ -27,6 +27,8 @@ on:
   pull_request:
     paths:
       - 'scripts/playwright-tool-smoke.cjs'
+      - 'scripts/playwright-consent.cjs'
+      - 'worker.js'
       - 'scripts/playwright-tool-functional.cjs'
       - 'assets/advanced-tools.js'
       - 'scripts/content-quality-audit.py'
