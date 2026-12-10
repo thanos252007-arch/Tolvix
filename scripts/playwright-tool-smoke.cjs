@@ -2,8 +2,6 @@ const { chromium, firefox, webkit } = require('playwright');
 const fs = require('node:fs');
 
 const BASE = process.env.TOLVIX_BASE_URL || 'https://tolvix.in';
-const FALLBACK_BASE = process.env.TOLVIX_FALLBACK_BASE_URL || '';
-let ACTIVE_BASE = BASE;
 const errors = [];
 const results = [];
 const engines = [
@@ -13,66 +11,27 @@ const engines = [
 ];
 
 async function getToolUrls() {
-  const candidates = [BASE, FALLBACK_BASE].filter(Boolean);
-  let xml = '';
-  let selectedBase = '';
-  const failures = [];
-  for (const candidate of candidates) {
-    try {
-      const root = candidate.replace(/\/$/, '');
-      const headers = { 'User-Agent': 'Tolvix-Production-Smoke/1.0 (+https://tolvix.in)' };
-      const sitemapResponse = await fetch(root + '/sitemap.xml', { headers, redirect: 'follow' });
-      if (!sitemapResponse.ok) {
-        failures.push(root + ' sitemap HTTP ' + sitemapResponse.status);
-        continue;
-      }
-      const candidateXml = await sitemapResponse.text();
-      const firstTool = [...candidateXml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)]
-        .map(m => new URL(m[1].trim(), root))
-        .find(url => url.pathname.startsWith('/tools/'));
-      if (!firstTool) {
-        failures.push(root + ' sitemap contains no tool URLs');
-        continue;
-      }
-      // A successful sitemap response alone is not enough: probe an actual
-      // page before selecting this hostname for the full browser matrix.
-      const pageProbe = await fetch(root + firstTool.pathname, { headers, redirect: 'follow' });
-      if (!pageProbe.ok) {
-        failures.push(root + ' page probe ' + firstTool.pathname + ' returned HTTP ' + pageProbe.status);
-        continue;
-      }
-      xml = candidateXml;
-      selectedBase = root;
-      if (selectedBase !== BASE.replace(/\/$/, '')) {
-        console.warn('Primary production host challenged CI; using the configured alternate production Worker hostname for page-level verification.');
-      }
-      break;
-    } catch (error) {
-      failures.push(candidate + ' request failed: ' + error.message);
-    }
-  }
-  if (!xml) {
+  let xml;
+  const response = await fetch(BASE + '/sitemap.xml');
+  if (response.ok) {
+    xml = await response.text();
+  } else {
     const localSitemap = 'sitemap.xml';
-    if (!fs.existsSync(localSitemap)) throw new Error(failures.join('; ') || 'No sitemap source available.');
+    if (response.status !== 403 || !fs.existsSync(localSitemap)) {
+      throw new Error('Sitemap HTTP ' + response.status);
+    }
     xml = fs.readFileSync(localSitemap, 'utf8');
-    selectedBase = BASE.replace(/\/$/, '');
-    console.warn('No production hostname passed the page probe; using repository sitemap inventory and attempting direct checks against the canonical host.');
+    console.warn('Production sitemap returned HTTP 403; using repository sitemap inventory and continuing direct production page checks.');
   }
-  ACTIVE_BASE = selectedBase;
-  const base = new URL(ACTIVE_BASE);
-  const urls = [...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)]
-    .map(m => new URL(m[1].trim(), ACTIVE_BASE))
+  const base = new URL(BASE);
+  return [...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)]
+    .map(m => new URL(m[1].trim(), BASE))
     .filter(url => url.pathname.startsWith('/tools/'))
     .map(url => base.origin + url.pathname + url.search);
-  console.log('Production page-check hostname: ' + ACTIVE_BASE);
-  if (failures.length) console.warn('Production host diagnostics: ' + failures.join(' | '));
-  return urls;
 }
 
 async function inspectPage(browser, engine, url, viewport, mobile = false) {
   const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
-  // Identify the automated QA client clearly to Cloudflare's browser-integrity checks.
-  await page.setExtraHTTPHeaders({ 'User-Agent': 'Tolvix-Production-Smoke/1.0 (+https://tolvix.in)' });
   // Keep automated production QA visits out of GA4. This suite intentionally opens every tool page.
   await page.addInitScript(() => {
     window['ga-disable-G-WH86KPZW58'] = true;
