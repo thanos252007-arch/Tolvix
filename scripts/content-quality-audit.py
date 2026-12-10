@@ -70,7 +70,7 @@ def main():
 
     pages = {}
     for f in ROOT.rglob("*.html"):
-        if ".git" not in f.parts:
+        if ".git" not in f.parts and "node_modules" not in f.parts:
             try: pages[f.relative_to(ROOT).as_posix()] = parse(f)
             except Exception as e: fail(f"HTML parse failed for {f}: {e}")
 
@@ -151,7 +151,7 @@ def main():
     for phrase in required:
         if phrase.lower() not in privacy.lower(): fail(f"privacy policy missing disclosure: {phrase}")
 
-    all_html = "\n".join(f.read_text(encoding="utf-8", errors="replace") for f in ROOT.rglob("*.html"))
+    all_html = "\n".join(f.read_text(encoding="utf-8", errors="replace") for f in ROOT.rglob("*.html") if "node_modules" not in f.parts and ".git" not in f.parts)
     ad_loader = bool(re.search(r"adsbygoogle\.js|pagead2\.googlesyndication\.com|googleads\.g\.doubleclick\.net|googlesyndication\.com/pagead", all_html, re.I))
     ads_txt = (ROOT / "ads.txt").read_text(encoding="utf-8", errors="replace").strip() if (ROOT / "ads.txt").exists() else ""
     if not re.search(r"^google\.com,\s*pub-\d+,\s*DIRECT,\s*[0-9a-f]{16}$", ads_txt, re.I|re.M):
