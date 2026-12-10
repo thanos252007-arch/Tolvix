@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/playwright-tool-smoke.cjs'
+      - 'scripts/live-page-http-smoke.cjs'
       - 'scripts/playwright-tool-functional.cjs'
       - 'scripts/content-quality-audit.py'
       - 'scripts/playwright-content-mobile.cjs'
@@ -86,8 +87,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           TOLVIX_BASE_URL: https://tolvix.in
-          TOLVIX_FALLBACK_BASE_URL: https://tolvix.thanos252007.workers.dev
-        run: node scripts/playwright-tool-smoke.cjs
+        run: node scripts/live-page-http-smoke.cjs
       - name: Upload detailed results
         if: always()
         uses: actions/upload-artifact@v4
