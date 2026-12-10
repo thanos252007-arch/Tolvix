@@ -1,4 +1,4 @@
-const BASE = (process.env.TOLVIX_BASE_URL || 'https://tolvix.in').replace(/\\/$/, '');
+const BASE = (process.env.TOLVIX_BASE_URL || 'https://tolvix.in').replace(/\/$/, '');
 const UA = 'TolvixConsentDeploymentCheck/1.0 (+https://tolvix.in)';
 
 async function get(path) {
@@ -18,7 +18,7 @@ async function get(path) {
       if (response.status !== 200) failures.push(path + ': HTTP ' + response.status);
       if (!String(response.headers.get('content-type')).includes('text/html')) failures.push(path + ': not HTML');
       if (!body.includes('/assets/consent.js')) failures.push(path + ': deployed Worker did not inject consent.js');
-      if (/src=["']https:\\/\\/www\\.googletagmanager\\.com\\/gtag\\/js/i.test(body)) failures.push(path + ': Google tag script is present before consent');
+      if (/src=["']https:\/\/www\.googletagmanager\.com\/gtag\/js/i.test(body)) failures.push(path + ': Google tag script is present before consent');
       if (!/<title[ >]/i.test(body)) failures.push(path + ': missing document title');
     } catch (error) {
       failures.push(path + ': ' + error.message);
