@@ -9,6 +9,7 @@ async function run(name, fn) {
 }
 async function pageFor(browser, path) {
   const p = await browser.newPage({viewport:{width:1365,height:900}});
+  await p.addInitScript(() => localStorage.setItem('tolvix-analytics-consent-v1', 'rejected'));
   p.setDefaultTimeout(15000);
   const errors=[]; p.on('pageerror',e=>errors.push(e.message));
   const r=await p.goto(BASE+path,{waitUntil:'domcontentloaded',timeout:30000});
