@@ -7,6 +7,7 @@ const results = [];
 
 async function inspect(browser, url, label, viewport) {
   const page = await browser.newPage({ viewport, isMobile: viewport.width <= 430, hasTouch: viewport.width <= 430 });
+  await page.addInitScript(() => localStorage.setItem('tolvix-analytics-consent-v1', 'rejected'));
   const pageErrors = [];
   page.on('pageerror', e => pageErrors.push(e.message));
   try {
@@ -63,6 +64,7 @@ async function inspect(browser, url, label, viewport) {
     await inspect(browser, target.url, target.label, { width: 390, height: 844 });
   }
   const home = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await home.addInitScript(() => localStorage.setItem('tolvix-analytics-consent-v1', 'rejected'));
   try {
     await home.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
     const menu = home.locator('header nav .mobile-menu-toggle');
