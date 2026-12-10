@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/playwright-tool-smoke.cjs'
+      - 'scripts/playwright-consent.cjs'
+      - 'worker.js'
       - 'scripts/live-page-http-smoke.cjs'
       - 'scripts/playwright-tool-functional.cjs'
       - 'scripts/content-quality-audit.py'
@@ -19,6 +21,7 @@ on:
       - 'assets/home-polish.css'
       - 'assets/theme.js'
       - 'assets/**'
+      - 'worker.js'
       - 'tools/**'
       - '.github/workflows/playwright-tool-smoke.yml'
   pull_request:
@@ -58,11 +61,11 @@ jobs:
           node-version: '20'
       - name: Install Playwright
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright wrangler
           npx playwright install --with-deps chromium firefox webkit
       - name: Start local preview server
         run: |
-          python3 -m http.server 4173 --directory . > /tmp/tolvix-preview.log 2>&1 &
+          npx wrangler dev --local --ip 127.0.0.1 --port 4173 > /tmp/tolvix-preview.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:4173/sitemap.xml >/dev/null; then exit 0; fi
             sleep 1
@@ -71,7 +74,7 @@ jobs:
           exit 1
       - name: Audit all guides, internal links and policy disclosures
         run: python3 scripts/content-quality-audit.py
-      - name: Test homepage and all guides on desktop and mobile
+      - name: Test analytics consent and Google tag blocking\n        env:\n          TOLVIX_BASE_URL: http://127.0.0.1:4173\n        run: node scripts/playwright-consent.cjs\n      - name: Test homepage and all guides on desktop and mobile
         env:
           TOLVIX_BASE_URL: http://127.0.0.1:4173
         run: node scripts/playwright-content-mobile.cjs
