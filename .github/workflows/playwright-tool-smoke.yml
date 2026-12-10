@@ -67,8 +67,11 @@ jobs:
           npx playwright install --with-deps chromium firefox webkit
       - name: Start local preview server
         run: |
-          npx wrangler dev --local --ip 127.0.0.1 --port 4173 > /tmp/tolvix-preview.log 2>&1 &
-          for i in $(seq 1 30); do
+          mkdir -p /tmp/tolvix-preview
+          rsync -a --exclude='.git' --exclude='node_modules' ./ /tmp/tolvix-preview/
+          cd /tmp/tolvix-preview
+          "$GITHUB_WORKSPACE/node_modules/.bin/wrangler" dev --local --ip 127.0.0.1 --port 4173 > /tmp/tolvix-preview.log 2>&1 &
+          for i in $(seq 1 45); do
             if curl -fsS http://127.0.0.1:4173/sitemap.xml >/dev/null; then exit 0; fi
             sleep 1
           done
