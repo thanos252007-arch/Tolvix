@@ -181,4 +181,4 @@ The following text now explains that the Google Analytics tag loads only after a
 
 ## Editorial conclusion
 
-The 100 tool pages now have a recorded editorial review. The nine short chemistry pages received substantive additions, and repeated generic image/PDF instructions were made task-specific. The other 80 pages already had enough distinct tool-specific explanatory content to justify leaving their copy unchanged. This is not a promise of AdSense approval and does not replace functional testing, accessibility checks or a live-site review.
+The 100 tool pages now have a recorded editorial review. The nine short chemistry pages received substantive additions, and repeated generic image/PDF instructions were made task-specific. Shared privacy and legal notices remain consistent across relevant pages by design; they are not treated as unique editorial content. The other 80 pages already had enough distinct tool-specific explanatory content to justify leaving their copy unchanged. This is not a promise of AdSense approval and does not replace functional testing, accessibility checks or a live-site review.
