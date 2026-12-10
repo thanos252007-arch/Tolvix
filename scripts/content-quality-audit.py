@@ -83,12 +83,12 @@ def main():
             source_html = f.read_text(encoding="utf-8", errors="replace")
             count = len(words(" ".join(p.main_parts)))
             if group == "tool":
-                main_html = re.search(r"<main\\b[^>]*>([\\s\\S]*?)</main>", source_html, re.I)
+                main_html = re.search(r"<main\b[^>]*>([\s\S]*?)</main>", source_html, re.I)
                 if main_html:
-                    for raw_para in re.findall(r"<p\\b[^>]*>([\\s\\S]*?)</p>", main_html.group(1), re.I):
+                    for raw_para in re.findall(r"<p\b[^>]*>([\s\S]*?)</p>", main_html.group(1), re.I):
                         para = re.sub(r"<[^>]+>", " ", raw_para)
                         para = re.sub(r"&(?:nbsp|amp|quot);|&#39;", " ", para, flags=re.I)
-                        para = re.sub(r"\\s+", " ", para).strip().lower()
+                        para = re.sub(r"\s+", " ", para).strip().lower()
                         if len(words(para)) >= 14 and not any(x in para for x in (
                             "educational estimate only", "check units and assumptions",
                             "browse the complete", "all tools", "privacy policy"
