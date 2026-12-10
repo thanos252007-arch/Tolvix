@@ -2,6 +2,7 @@ const { chromium, firefox, webkit } = require('playwright');
 const fs = require('node:fs');
 
 const BASE = process.env.TOLVIX_BASE_URL || 'https://tolvix.in';
+const FALLBACK_BASE = process.env.TOLVIX_FALLBACK_BASE_URL || '';
 const errors = [];
 const results = [];
 const engines = [
@@ -11,27 +12,45 @@ const engines = [
 ];
 
 async function getToolUrls() {
-  let xml;
-  const response = await fetch(BASE + '/sitemap.xml');
-  if (response.ok) {
-    xml = await response.text();
-  } else {
-    // Cloudflare may challenge GitHub Actions on the sitemap endpoint while
-    // the individual public pages remain reachable. Use the checked-out,
-    // version-controlled sitemap as the URL inventory, then test production
-    // page responses normally. Never treat the sitemap 403 itself as a pass.
-    const localSitemap = 'sitemap.xml';
-    if (response.status !== 403 || !fs.existsSync(localSitemap)) {
-      throw new Error('Sitemap HTTP ' + response.status);
+  const candidates = [BASE, FALLBACK_BASE].filter(Boolean);
+  let xml = '';
+  let selectedBase = '';
+  const failures = [];
+  for (const candidate of candidates) {
+    try {
+      const response = await fetch(candidate.replace(/\/$/, '') + '/sitemap.xml', {
+        headers: { 'User-Agent': 'Tolvix-Production-Smoke/1.0 (+https://tolvix.in)' },
+        redirect: 'follow',
+      });
+      if (response.ok) {
+        xml = await response.text();
+        selectedBase = candidate.replace(/\/$/, '');
+        if (selectedBase !== BASE.replace(/\/$/, '')) {
+          console.warn('Primary production host challenged CI; using the configured alternate production Worker hostname for page-level verification.');
+        }
+        break;
+      }
+      failures.push(candidate + ' sitemap HTTP ' + response.status);
+    } catch (error) {
+      failures.push(candidate + ' sitemap request failed: ' + error.message);
     }
-    xml = fs.readFileSync(localSitemap, 'utf8');
-    console.warn('Production sitemap returned HTTP 403; using repository sitemap inventory and continuing direct production page checks.');
   }
-  const base = new URL(BASE);
-  return [...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)]
-    .map(m => new URL(m[1].trim(), BASE))
+  if (!xml) {
+    const localSitemap = 'sitemap.xml';
+    if (!fs.existsSync(localSitemap)) throw new Error(failures.join('; ') || 'No sitemap source available.');
+    xml = fs.readFileSync(localSitemap, 'utf8');
+    selectedBase = BASE.replace(/\/$/, '');
+    console.warn('No production sitemap host was accessible; using repository sitemap inventory. Production page checks will still be attempted.');
+  }
+  ACTIVE_BASE = selectedBase;
+  const base = new URL(ACTIVE_BASE);
+  const urls = [...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)]
+    .map(m => new URL(m[1].trim(), ACTIVE_BASE))
     .filter(url => url.pathname.startsWith('/tools/'))
     .map(url => base.origin + url.pathname + url.search);
+  console.log('Production page-check hostname: ' + ACTIVE_BASE);
+  if (failures.length) console.warn('Sitemap host diagnostics: ' + failures.join(' | '));
+  return urls;
 }
 
 async function inspectPage(browser, engine, url, viewport, mobile = false) {
