@@ -24,6 +24,9 @@ on:
       - 'assets/**'
       - 'worker.js'
       - 'tools/**'
+      - 'guides/**'
+      - 'privacy.html'
+      - 'reports/**'
       - '.github/workflows/playwright-tool-smoke.yml'
   pull_request:
     paths:
