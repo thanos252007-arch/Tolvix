@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
     check(await page.locator('#tolvix-consent-banner').isHidden(), 'Rejected choice was not remembered');
     check(googleTagRequests.length === 0, 'Google Analytics request occurred after rejection');
 
-    await page.getByRole('button', { name: 'Privacy settings' }).click();
+    await page.getByRole('button', { name: 'Open privacy and analytics consent settings' }).click();
     check(await page.locator('#tolvix-consent-banner').isVisible(), 'Privacy settings did not reopen the banner');
     await page.getByRole('button', { name: 'Allow analytics' }).click();
     await page.waitForTimeout(700);
@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
     check(await page.locator('#tolvix-consent-banner').isHidden(), 'Accepted choice was not remembered after reload');
     check(googleTagRequests.length > requestsAfterAccept, 'Saved acceptance did not load analytics on the next page view');
 
-    await page.getByRole('button', { name: 'Privacy settings' }).click();
+    await page.getByRole('button', { name: 'Open privacy and analytics consent settings' }).click();
     await page.getByRole('button', { name: 'Reject analytics' }).click();
     check(await page.evaluate(() => localStorage.getItem('tolvix-analytics-consent-v1')) === 'rejected', 'Visitor could not revoke analytics consent');
     check(await page.evaluate(() => window['ga-disable-G-WH86KPZW58'] === true), 'Analytics disable flag was not set after revocation');
