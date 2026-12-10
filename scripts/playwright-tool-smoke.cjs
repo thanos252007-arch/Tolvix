@@ -19,21 +19,36 @@ async function getToolUrls() {
   const failures = [];
   for (const candidate of candidates) {
     try {
-      const response = await fetch(candidate.replace(/\/$/, '') + '/sitemap.xml', {
-        headers: { 'User-Agent': 'Tolvix-Production-Smoke/1.0 (+https://tolvix.in)' },
-        redirect: 'follow',
-      });
-      if (response.ok) {
-        xml = await response.text();
-        selectedBase = candidate.replace(/\/$/, '');
-        if (selectedBase !== BASE.replace(/\/$/, '')) {
-          console.warn('Primary production host challenged CI; using the configured alternate production Worker hostname for page-level verification.');
-        }
-        break;
+      const root = candidate.replace(/\/$/, '');
+      const headers = { 'User-Agent': 'Tolvix-Production-Smoke/1.0 (+https://tolvix.in)' };
+      const sitemapResponse = await fetch(root + '/sitemap.xml', { headers, redirect: 'follow' });
+      if (!sitemapResponse.ok) {
+        failures.push(root + ' sitemap HTTP ' + sitemapResponse.status);
+        continue;
       }
-      failures.push(candidate + ' sitemap HTTP ' + response.status);
+      const candidateXml = await sitemapResponse.text();
+      const firstTool = [...candidateXml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)]
+        .map(m => new URL(m[1].trim(), root))
+        .find(url => url.pathname.startsWith('/tools/'));
+      if (!firstTool) {
+        failures.push(root + ' sitemap contains no tool URLs');
+        continue;
+      }
+      // A successful sitemap response alone is not enough: probe an actual
+      // page before selecting this hostname for the full browser matrix.
+      const pageProbe = await fetch(root + firstTool.pathname, { headers, redirect: 'follow' });
+      if (!pageProbe.ok) {
+        failures.push(root + ' page probe ' + firstTool.pathname + ' returned HTTP ' + pageProbe.status);
+        continue;
+      }
+      xml = candidateXml;
+      selectedBase = root;
+      if (selectedBase !== BASE.replace(/\/$/, '')) {
+        console.warn('Primary production host challenged CI; using the configured alternate production Worker hostname for page-level verification.');
+      }
+      break;
     } catch (error) {
-      failures.push(candidate + ' sitemap request failed: ' + error.message);
+      failures.push(candidate + ' request failed: ' + error.message);
     }
   }
   if (!xml) {
@@ -41,7 +56,7 @@ async function getToolUrls() {
     if (!fs.existsSync(localSitemap)) throw new Error(failures.join('; ') || 'No sitemap source available.');
     xml = fs.readFileSync(localSitemap, 'utf8');
     selectedBase = BASE.replace(/\/$/, '');
-    console.warn('No production sitemap host was accessible; using repository sitemap inventory. Production page checks will still be attempted.');
+    console.warn('No production hostname passed the page probe; using repository sitemap inventory and attempting direct checks against the canonical host.');
   }
   ACTIVE_BASE = selectedBase;
   const base = new URL(ACTIVE_BASE);
@@ -50,7 +65,7 @@ async function getToolUrls() {
     .filter(url => url.pathname.startsWith('/tools/'))
     .map(url => base.origin + url.pathname + url.search);
   console.log('Production page-check hostname: ' + ACTIVE_BASE);
-  if (failures.length) console.warn('Sitemap host diagnostics: ' + failures.join(' | '));
+  if (failures.length) console.warn('Production host diagnostics: ' + failures.join(' | '));
   return urls;
 }
 
