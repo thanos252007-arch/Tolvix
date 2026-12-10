@@ -71,6 +71,8 @@ async function getToolUrls() {
 
 async function inspectPage(browser, engine, url, viewport, mobile = false) {
   const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
+  // Identify the automated QA client clearly to Cloudflare's browser-integrity checks.
+  await page.setExtraHTTPHeaders({ 'User-Agent': 'Tolvix-Production-Smoke/1.0 (+https://tolvix.in)' });
   // Keep automated production QA visits out of GA4. This suite intentionally opens every tool page.
   await page.addInitScript(() => {
     window['ga-disable-G-WH86KPZW58'] = true;
