@@ -76,7 +76,11 @@ jobs:
           exit 1
       - name: Audit all guides, internal links and policy disclosures
         run: python3 scripts/content-quality-audit.py
-      - name: Test analytics consent and Google tag blocking\n        env:\n          TOLVIX_BASE_URL: http://127.0.0.1:4173\n        run: node scripts/playwright-consent.cjs\n      - name: Test homepage and all guides on desktop and mobile
+      - name: Test analytics consent and Google tag blocking
+        env:
+          TOLVIX_BASE_URL: http://127.0.0.1:4173
+        run: node scripts/playwright-consent.cjs
+      - name: Test homepage and all guides on desktop and mobile
         env:
           TOLVIX_BASE_URL: http://127.0.0.1:4173
         run: node scripts/playwright-content-mobile.cjs
