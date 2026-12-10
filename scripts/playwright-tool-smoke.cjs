@@ -11,9 +11,22 @@ const engines = [
 ];
 
 async function getToolUrls() {
+  let xml;
   const response = await fetch(BASE + '/sitemap.xml');
-  if (!response.ok) throw new Error('Sitemap HTTP ' + response.status);
-  const xml = await response.text();
+  if (response.ok) {
+    xml = await response.text();
+  } else {
+    // Cloudflare may challenge GitHub Actions on the sitemap endpoint while
+    // the individual public pages remain reachable. Use the checked-out,
+    // version-controlled sitemap as the URL inventory, then test production
+    // page responses normally. Never treat the sitemap 403 itself as a pass.
+    const localSitemap = 'sitemap.xml';
+    if (response.status !== 403 || !fs.existsSync(localSitemap)) {
+      throw new Error('Sitemap HTTP ' + response.status);
+    }
+    xml = fs.readFileSync(localSitemap, 'utf8');
+    console.warn('Production sitemap returned HTTP 403; using repository sitemap inventory and continuing direct production page checks.');
+  }
   const base = new URL(BASE);
   return [...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)]
     .map(m => new URL(m[1].trim(), BASE))
