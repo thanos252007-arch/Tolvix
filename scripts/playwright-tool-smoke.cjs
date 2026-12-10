@@ -3,6 +3,7 @@ const fs = require('node:fs');
 
 const BASE = process.env.TOLVIX_BASE_URL || 'https://tolvix.in';
 const FALLBACK_BASE = process.env.TOLVIX_FALLBACK_BASE_URL || '';
+let ACTIVE_BASE = BASE;
 const errors = [];
 const results = [];
 const engines = [
