@@ -156,6 +156,10 @@ def main():
         if phrase.lower() not in privacy.lower(): fail(f"privacy policy missing disclosure: {phrase}")
 
     all_html = "\n".join(f.read_text(encoding="utf-8", errors="replace") for f in ROOT.rglob("*.html") if "node_modules" not in f.parts and ".git" not in f.parts)
+    all_html_lower = all_html.lower()
+    for outdated in ("page loads standard analytics", "loads its normal analytics script", "loads its normal analytics"):
+        if outdated in all_html_lower:
+            fail("Outdated analytics disclosure remains in HTML: " + outdated)
     ad_loader = bool(re.search(r"adsbygoogle\.js|pagead2\.googlesyndication\.com|googleads\.g\.doubleclick\.net|googlesyndication\.com/pagead", all_html, re.I))
     ads_txt = (ROOT / "ads.txt").read_text(encoding="utf-8", errors="replace").strip() if (ROOT / "ads.txt").exists() else ""
     if not re.search(r"^google\.com,\s*pub-\d+,\s*DIRECT,\s*[0-9a-f]{16}$", ads_txt, re.I|re.M):
