@@ -7,6 +7,7 @@ on:
     paths:
       - 'scripts/playwright-tool-smoke.cjs'
       - 'scripts/playwright-consent.cjs'
+      - 'scripts/live-consent-smoke.cjs'
       - 'worker.js'
       - 'scripts/live-page-http-smoke.cjs'
       - 'scripts/playwright-tool-functional.cjs'
@@ -100,6 +101,11 @@ jobs:
         env:
           TOLVIX_BASE_URL: https://tolvix.in
         run: node scripts/live-page-http-smoke.cjs
+      - name: Verify live analytics consent injection
+        if: github.event_name != 'pull_request'
+        env:
+          TOLVIX_BASE_URL: https://tolvix.in
+        run: node scripts/live-consent-smoke.cjs
       - name: Upload detailed results
         if: always()
         uses: actions/upload-artifact@v4
