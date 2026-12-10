@@ -34,6 +34,7 @@ async function inspectPage(browser, engine, url, viewport, mobile = false) {
   const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
   // Keep automated production QA visits out of GA4. This suite intentionally opens every tool page.
   await page.addInitScript(() => {
+    localStorage.setItem('tolvix-analytics-consent-v1', 'rejected');
     window['ga-disable-G-WH86KPZW58'] = true;
   });
   const pageErrors = [];
