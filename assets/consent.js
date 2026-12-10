@@ -3,6 +3,7 @@
   const KEY = "tolvix-analytics-consent-v1";
   const GA_ID = "G-WH86KPZW58";
   let analyticsStarted = false;
+  window['ga-disable-' + GA_ID] = true;
 
   function readChoice() {
     try { return localStorage.getItem(KEY); } catch (_) { return null; }
@@ -15,7 +16,12 @@
   function loadAnalytics() {
     if (analyticsStarted) return;
     analyticsStarted = true;
+    window['ga-disable-' + GA_ID] = false;
     window.dataLayer = window.dataLayer || [];
+    // Do not replay interactions queued before consent; retain only tag setup commands.
+    window.dataLayer = window.dataLayer.filter(command =>
+      command && (command[0] === 'js' || command[0] === 'config' || command[0] === 'consent')
+    );
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     const script = document.createElement("script");
     script.async = true;
@@ -76,7 +82,12 @@
   }
   function applyChoice(choice) {
     saveChoice(choice);
-    if (choice === "accepted") loadAnalytics();
+    if (choice === "accepted") {
+      window['ga-disable-' + GA_ID] = false;
+      loadAnalytics();
+    } else {
+      window['ga-disable-' + GA_ID] = true;
+    }
     hideBanner();
     settings.textContent = choice === "accepted" ? "Privacy settings" : "Privacy settings";
   }
@@ -89,6 +100,8 @@
 
   const choice = readChoice();
   if (choice === "accepted") loadAnalytics();
-  else if (choice === "rejected") hideBanner();
-  else showBanner();
+  else if (choice === "rejected") {
+    window['ga-disable-' + GA_ID] = true;
+    hideBanner();
+  } else showBanner();
 })();
