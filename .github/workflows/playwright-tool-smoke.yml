@@ -67,7 +67,7 @@ jobs:
           node-version: '20'
       - name: Install Playwright
         run: |
-          npm install --no-save playwright wrangler
+          npm install --no-save playwright wrangler@4.173.0
           npx playwright install --with-deps chromium firefox webkit
       - name: Start local preview server
         run: |
