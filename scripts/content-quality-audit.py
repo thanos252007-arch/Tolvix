@@ -43,7 +43,7 @@ class Page(HTMLParser):
         if self.main_depth and not self.skip_depth: self.main_parts.append(data)
 
 def fail(msg): failures.append(msg)
-def words(text): return re.findall(r"[\\w'-]+", text, re.UNICODE)
+def words(text): return re.findall(r"[\w'-]+", text, re.UNICODE)
 
 def parse(path):
     p = Page()
@@ -135,10 +135,10 @@ def main():
     for phrase in required:
         if phrase.lower() not in privacy.lower(): fail(f"privacy policy missing disclosure: {phrase}")
 
-    all_html = "\\n".join(f.read_text(encoding="utf-8", errors="replace") for f in ROOT.rglob("*.html"))
-    ad_loader = bool(re.search(r"adsbygoogle\\.js|pagead2\\.googlesyndication\\.com|googleads\\.g\\.doubleclick\\.net|googlesyndication\\.com/pagead", all_html, re.I))
+    all_html = "\n".join(f.read_text(encoding="utf-8", errors="replace") for f in ROOT.rglob("*.html"))
+    ad_loader = bool(re.search(r"adsbygoogle\.js|pagead2\.googlesyndication\.com|googleads\.g\.doubleclick\.net|googlesyndication\.com/pagead", all_html, re.I))
     ads_txt = (ROOT / "ads.txt").read_text(encoding="utf-8", errors="replace").strip() if (ROOT / "ads.txt").exists() else ""
-    if not re.search(r"^google\\.com,\\s*pub-\\d+,\\s*DIRECT,\\s*[0-9a-f]{16}$", ads_txt, re.I|re.M):
+    if not re.search(r"^google\.com,\s*pub-\d+,\s*DIRECT,\s*[0-9a-f]{16}$", ads_txt, re.I|re.M):
         fail("ads.txt is missing a valid Google publisher record")
     headers = (ROOT / "_headers").read_text(encoding="utf-8", errors="replace") if (ROOT / "_headers").exists() else ""
     if ad_loader and not re.search(r"googlesyndication|doubleclick|googleadservices", headers, re.I):
@@ -165,10 +165,10 @@ def main():
     print(f"AdSense loader detected: {ad_loader}; ads.txt publisher record: {'present' if ads_txt else 'missing'}.")
     for w in warnings: print("WARNING:", w)
     if failures:
-        print(f"\\nAUDIT FAILED ({len(failures)}):")
+        print(f"\nAUDIT FAILED ({len(failures)}):")
         for item in failures: print("-", item)
         return 1
-    print("\\nPASS: all 139 tool/guide pages passed structural checks; review short-tool report before resubmission.")
+    print("\nPASS: all 139 tool/guide pages passed structural checks; review short-tool report before resubmission.")
     return 0
 
 if __name__ == "__main__": sys.exit(main())
