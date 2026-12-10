@@ -1,0 +1,34 @@
+name: Tolvix live HTTP verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/live-page-http-smoke.cjs'
+      - 'sitemap.xml'
+      - '.github/workflows/live-page-http-smoke.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  live-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify every production sitemap page
+        env:
+          TOLVIX_BASE_URL: https://tolvix.in
+        run: node scripts/live-page-http-smoke.cjs
+      - name: Upload live verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tolvix-live-http-verification
+          path: playwright-report/live-http-smoke.json
+          if-no-files-found: warn
