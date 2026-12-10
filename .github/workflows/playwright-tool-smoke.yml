@@ -68,7 +68,7 @@ jobs:
       - name: Install Playwright
         run: |
           npm install --no-save playwright wrangler@4.173.0
-          npx playwright install --with-deps chromium firefox webkit
+          npx playwright install --with-deps chromium
       - name: Start local preview server
         run: |
           mkdir -p /tmp/tolvix-preview
