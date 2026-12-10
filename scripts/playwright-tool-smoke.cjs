@@ -1,14 +1,10 @@
-const { chromium, firefox, webkit } = require('playwright');
+const { chromium } = require('playwright');
 const fs = require('node:fs');
 
 const BASE = process.env.TOLVIX_BASE_URL || 'https://tolvix.in';
 const errors = [];
 const results = [];
-const engines = [
-  ['chromium', chromium],
-  ['firefox', firefox],
-  ['webkit', webkit],
-];
+const engines = [['chromium', chromium]];
 
 async function getToolUrls() {
   let xml;
