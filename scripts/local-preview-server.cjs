@@ -62,10 +62,10 @@ const server = http.createServer((req, res) => {
   // hold back the static Google tag and inject the opt-in consent controller.
   if (ext === '.html' && req.method === 'GET') {
     let html = body.toString('utf8');
-    html = html.replace(/<script\\b[^>]*src=["'][^"']*googletagmanager\\.com\\/gtag\\/js[^"']*["'][^>]*>\\s*<\\/script>/gi, '');
+    html = html.replace(/<script\b[^>]*src=["'][^"']*googletagmanager\.com\/gtag\/js[^"']*["'][^>]*>\s*<\/script>/gi, '');
     if (!html.includes('src="/assets/consent.js"')) {
       const injection = '<script src="/assets/consent.js" defer></script>';
-      html = /<\\/body>/i.test(html) ? html.replace(/<\\/body>/i, injection + '</body>') : html + injection;
+      html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, injection + '</body>') : html + injection;
     }
     body = Buffer.from(html, 'utf8');
   }
@@ -76,5 +76,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  process.stdout.write('Tolvix local consent preview listening on http://127.0.0.1:' + PORT + '\\n');
+  process.stdout.write('Tolvix local consent preview listening on http://127.0.0.1:' + PORT + '\n');
 });
