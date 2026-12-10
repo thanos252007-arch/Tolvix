@@ -31,9 +31,22 @@ const { chromium } = require('playwright');
     check(googleTagRequests.some(url => url.includes('googletagmanager.com/gtag/js')), 'Analytics tag did not load after acceptance');
     check(await page.evaluate(() => localStorage.getItem('tolvix-analytics-consent-v1')) === 'accepted', 'Accepted choice was not saved');
 
+    const requestsAfterAccept = googleTagRequests.length;
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(700);
+    check(await page.locator('#tolvix-consent-banner').isHidden(), 'Accepted choice was not remembered after reload');
+    check(googleTagRequests.length > requestsAfterAccept, 'Saved acceptance did not load analytics on the next page view');
+
     await page.getByRole('button', { name: 'Privacy settings' }).click();
     await page.getByRole('button', { name: 'Reject analytics' }).click();
     check(await page.evaluate(() => localStorage.getItem('tolvix-analytics-consent-v1')) === 'rejected', 'Visitor could not revoke analytics consent');
+    check(await page.evaluate(() => window['ga-disable-G-WH86KPZW58'] === true), 'Analytics disable flag was not set after revocation');
+
+    const requestsAfterReject = googleTagRequests.length;
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(500);
+    check(await page.locator('#tolvix-consent-banner').isHidden(), 'Rejected choice was not remembered after revocation');
+    check(googleTagRequests.length === requestsAfterReject, 'Analytics tag loaded again after revocation');
   } catch (error) {
     failures.push(error.message);
   } finally {
