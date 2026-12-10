@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from collections import Counter
 import json, re, sys
+from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://tolvix.in"
@@ -74,11 +75,25 @@ def main():
             except Exception as e: fail(f"HTML parse failed for {f}: {e}")
 
     stats, short_tools = [], []
+    paragraph_pages = defaultdict(list)
     for group, files in (("tool", tools), ("guide", guides)):
         for f in files:
             rel = f.relative_to(ROOT).as_posix()
             p = pages.get(rel) or parse(f)
+            source_html = f.read_text(encoding="utf-8", errors="replace")
             count = len(words(" ".join(p.main_parts)))
+            if group == "tool":
+                main_html = re.search(r"<main\\b[^>]*>([\\s\\S]*?)</main>", source_html, re.I)
+                if main_html:
+                    for raw_para in re.findall(r"<p\\b[^>]*>([\\s\\S]*?)</p>", main_html.group(1), re.I):
+                        para = re.sub(r"<[^>]+>", " ", raw_para)
+                        para = re.sub(r"&(?:nbsp|amp|quot);|&#39;", " ", para, flags=re.I)
+                        para = re.sub(r"\\s+", " ", para).strip().lower()
+                        if len(words(para)) >= 14 and not any(x in para for x in (
+                            "educational estimate only", "check units and assumptions",
+                            "browse the complete", "all tools", "privacy policy"
+                        )):
+                            paragraph_pages[para].append(rel)
             expected = BASE + "/" + rel
             title = "".join(p.title_parts).strip()
             h1 = "".join(p.h1_parts).strip()
@@ -88,7 +103,7 @@ def main():
             elif p.canonical.rstrip("/") != expected.rstrip("/"): fail(f"{rel}: canonical mismatch ({p.canonical})")
             if group == "guide" and count < 300:
                 fail(f"{rel}: main content is only {count} words; inspect for thin content")
-            if group == "tool" and count < 150:
+            if group == "tool" and count < 220:
                 short_tools.append((rel, count))
             stats.append({"type": group, "path": rel, "main_words": count, "h2_count": p.h2_count,
                           "title_present": bool(title), "h1_present": bool(h1), "canonical": p.canonical})
@@ -128,7 +143,8 @@ def main():
     privacy_path = ROOT / "privacy.html"
     privacy = privacy_path.read_text(encoding="utf-8", errors="replace") if privacy_path.exists() else ""
     required = [
-        "Google Analytics is active", "does not display a site-wide cookie banner",
+        "Google Analytics 4 (measurement ID G-WH86KPZW58)",
+        "not loaded unless a visitor selects", "not a certified advertising CMP",
         "Google AdSense and other display-advertising tags are not currently enabled",
         "Consent for visitors in the EEA, UK and Switzerland", "Google-certified CMP", "QR Code Generator",
     ]
@@ -145,11 +161,23 @@ def main():
         fail("ad loader exists but CSP does not allow required Google ad hosts")
     if not ad_loader: warnings.append("No AdSense ad-serving loader found; ads are not active. Keep that state until CMP/CSP are ready.")
 
+    worker = (ROOT / "worker.js").read_text(encoding="utf-8", errors="replace") if (ROOT / "worker.js").exists() else ""
+    consent = (ROOT / "assets/consent.js").read_text(encoding="utf-8", errors="replace") if (ROOT / "assets/consent.js").exists() else ""
+    if "googletagmanager.com/gtag/js" not in worker or "consent.js" not in worker:
+        fail("Worker does not remove the static GA loader and inject the consent controller")
+    for marker in ("tolvix-analytics-consent-v1", "Allow analytics", "Reject analytics", "Privacy settings", "G-WH86KPZW58"):
+        if marker not in consent: fail(f"analytics consent controller missing: {marker}")
+    repeated = [{"paragraph": para, "pages": sorted(set(paths)), "page_count": len(set(paths))}
+                for para, paths in paragraph_pages.items() if len(set(paths)) >= 3]
+    repeated.sort(key=lambda item: (-item["page_count"], item["paragraph"]))
+    warnings.extend([f"Repeated tool-page paragraph appears on {item['page_count']} pages: {item['paragraph'][:180]}"
+                     for item in repeated[:30]])
     report = ROOT / "playwright-report"
     report.mkdir(exist_ok=True)
     (report / "content-quality-results.json").write_text(json.dumps({
         "tools": len(tools), "guides": len(guides), "pages": stats,
-        "short_tool_pages_under_150_main_words": short_tools,
+        "tool_pages_under_220_main_words_for_editorial_review": short_tools,
+        "repeated_tool_page_paragraphs": repeated,
         "local_links_and_fragments_checked": checked, "failures": failures, "warnings": warnings,
     }, indent=2), encoding="utf-8")
 
@@ -158,8 +186,11 @@ def main():
     print(f"Inventory: {len(tools)} tools + {len(guides)} guides = {len(stats)} pages.")
     print(f"Guide main-content range: {min(guide_counts, default=0)}–{max(guide_counts, default=0)} words.")
     print(f"Tool main-content range: {min(tool_counts, default=0)}–{max(tool_counts, default=0)} words.")
-    print(f"Tool pages below 150 main-content words (manual editorial review): {len(short_tools)}.")
+    print(f"Tool pages below 220 main-content words (manual editorial review): {len(short_tools)}.")
     for path, count in short_tools: print(f"REVIEW: {path} — {count} main-content words")
+    print(f"Repeated non-boilerplate paragraphs across 3+ tool pages: {len(repeated)}.")
+    for item in repeated[:20]:
+        print(f"REPEATED ({item['page_count']} pages): {item['paragraph'][:160]}")
     print(f"Homepage directory coverage: {len(tools)-len(missing_tools) if home else 0}/{len(tools)} tools; {len(guides)-len(missing_guides) if home else 0}/{len(guides)} guides.")
     print(f"Local links/fragments checked across homepage, tools and guides: {checked}.")
     print(f"AdSense loader detected: {ad_loader}; ads.txt publisher record: {'present' if ads_txt else 'missing'}.")
@@ -168,7 +199,7 @@ def main():
         print(f"\nAUDIT FAILED ({len(failures)}):")
         for item in failures: print("-", item)
         return 1
-    print("\nPASS: all 139 tool/guide pages passed structural checks; review short-tool report before resubmission.")
+    print("\nPASS: structural checks passed; use the short-page and repeated-paragraph reports for editorial review before resubmission.")
     return 0
 
 if __name__ == "__main__": sys.exit(main())
