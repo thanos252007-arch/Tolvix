@@ -91,7 +91,11 @@ def main():
                         para = re.sub(r"\s+", " ", para).strip().lower()
                         if len(words(para)) >= 14 and not any(x in para for x in (
                             "educational estimate only", "check units and assumptions",
-                            "browse the complete", "all tools", "privacy policy"
+                            "browse the complete", "all tools", "privacy policy",
+                            "processed in your browser", "not sent to a tolvix",
+                            "files are processed", "free to use without registration",
+                            "this tool is free to use", "educational estimate only",
+                            "check units and assumptions", "read the privacy policy"
                         )):
                             paragraph_pages[para].append(rel)
             expected = BASE + "/" + rel
