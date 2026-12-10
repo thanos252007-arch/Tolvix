@@ -13,7 +13,8 @@ This is an editorial source review, not a claim that every tool has been indepen
 - **9 remaining thin chemistry pages** were expanded in this review with a distinct worked example and three task-specific FAQs each.
 - **11 image/PDF pages** had a generic “choose a file / select options” instruction replaced with accurate task-specific steps.
 - **80 other tool pages** already contained distinct, useful explanations, examples or limitations. They were left unchanged to avoid unnecessary copy rewrites.
-- Three privacy notes in a tool/guide pair were corrected to reflect that GA4 loads only after an explicit analytics opt-in.
+- Thirteen tool/guide privacy disclosures were corrected to reflect that GA4 loads only after an explicit analytics opt-in.
+- Eleven repeated conversion disclaimers were replaced with limitations specific to each image/PDF operation.
 
 ## Pages expanded during this review
 
@@ -176,8 +177,34 @@ These image/PDF pages previously used the same generic instruction to choose a f
 The following text now explains that the Google Analytics tag loads only after a visitor selects “Allow analytics”; rejecting analytics keeps it from loading:
 
 - `tools/image-to-base64.html`
+- `tools/image-to-pdf.html`
+- `tools/jpg-to-png.html`
+- `tools/number-base-converter.html`
+- `tools/pdf-add-text.html`
+- `tools/pdf-merge.html`
+- `tools/pdf-metadata.html`
+- `tools/pdf-page-number.html`
+- `tools/pdf-split.html`
+- `tools/pdf-to-image.html`
+- `tools/pdf-watermark.html`
 - `guides/create-strong-passwords.html`
 - `guides/edit-pdf-metadata.html`
+
+## Additional repetitive caveats removed
+
+The following pages previously shared a generic conversion disclaimer. Each now states the limitation that matters to its specific output:
+
+- `tools/image-converter.html`
+- `tools/image-to-pdf.html`
+- `tools/jpg-to-png.html`
+- `tools/pdf-add-text.html`
+- `tools/pdf-merge.html`
+- `tools/pdf-metadata.html`
+- `tools/pdf-page-number.html`
+- `tools/pdf-split.html`
+- `tools/pdf-to-image.html`
+- `tools/pdf-watermark.html`
+- `tools/png-to-jpg.html`
 
 ## Editorial conclusion
 
